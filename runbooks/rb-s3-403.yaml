@@ -1,0 +1,18 @@
+id: rb-s3-403-001
+title: "S3 403 Forbidden / AccessDenied"
+severity: warning
+match:
+  signals: [403, accessdenied, forbidden, s3_denied]
+  resource: s3
+  cloud: aws
+diagnose:
+  - query_logs: {group: "aws-cloudtrail-logs", pattern: "AccessDenied.*s3"}
+remediate:
+  auto: false
+  steps:
+    - action: notify
+      args:
+        severity: warning
+        summary: "S3 AccessDenied on {bucket} — check bucket policy, IAM, VPC endpoint, SCP"
+references:
+  - "https://aws.amazon.com/premiumsupport/knowledge-center/s3-403-forbidden-error/"

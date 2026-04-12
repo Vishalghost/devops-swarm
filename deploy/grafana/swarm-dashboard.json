@@ -1,0 +1,16 @@
+{
+  "title": "DevOps Swarm",
+  "uid": "swarm",
+  "panels": [
+    {"title": "Plans/sec", "type": "timeseries", "targets": [{"expr": "rate(swarm_plans_total[5m])"}]},
+    {"title": "Auth failures", "type": "timeseries", "targets": [{"expr": "rate(swarm_auth_failures_total[5m])"}]},
+    {"title": "Alert intake", "type": "timeseries", "targets": [{"expr": "rate(swarm_alerts_received_total[5m])"}]},
+    {"title": "Runbook success rate", "type": "stat",
+     "targets": [{"expr": "sum(rate(swarm_runbooks_executed_total{result=\"ok\"}[5m])) / sum(rate(swarm_runbooks_executed_total[5m]))"}]},
+    {"title": "Task duration p95", "type": "timeseries",
+     "targets": [{"expr": "histogram_quantile(0.95, sum(rate(swarm_task_duration_seconds_bucket[5m])) by (le, agent))"}]},
+    {"title": "Active tasks", "type": "gauge", "targets": [{"expr": "swarm_active_tasks"}]},
+    {"title": "RAG queries", "type": "timeseries", "targets": [{"expr": "rate(swarm_rag_queries_total[5m])"}]}
+  ],
+  "schemaVersion": 39, "version": 1
+}

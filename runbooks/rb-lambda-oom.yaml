@@ -1,0 +1,24 @@
+id: rb-lambda-oom-001
+title: "Lambda OOM / memory limit"
+severity: error
+match:
+  signals: [oom, "out of memory", memory_limit]
+  resource: lambda
+  cloud: aws
+diagnose:
+  - query_logs: {group: "/aws/lambda/{name}", pattern: "Task timed out|Memory Size"}
+  - query_metric: {namespace: AWS/Lambda, metric: Duration}
+remediate:
+  auto: false
+  steps:
+    - action: notify
+      args:
+        severity: error
+        summary: "Lambda {name} OOM — investigate before increasing memory"
+    - action: note
+      args:
+        agent: runbook
+        topic: "oom-{name}"
+        content: "Do NOT blindly raise memory. Check for payload growth, infinite loops, recursion."
+references:
+  - "https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics.html"

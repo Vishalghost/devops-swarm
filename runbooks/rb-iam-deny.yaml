@@ -1,0 +1,17 @@
+id: rb-iam-deny-001
+title: "IAM unauthorized / explicit deny"
+severity: warning
+match:
+  signals: [unauthorized, iam_deny, accessdenied, not_authorized]
+  cloud: aws
+diagnose:
+  - query_logs: {group: "aws-cloudtrail-logs", pattern: "AccessDenied|UnauthorizedOperation"}
+remediate:
+  auto: false
+  steps:
+    - action: notify
+      args:
+        severity: warning
+        summary: "IAM deny detected — use aws iam simulate-principal-policy to trace"
+references:
+  - "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html"

@@ -1,0 +1,18 @@
+id: rb-az-func-failures-001
+title: "Azure Function failure rate spike"
+severity: error
+match:
+  signals: [failed_executions, function_errors]
+  resource: function_app
+  cloud: azure
+diagnose:
+  - log_analytics_query: {query: "FunctionAppLogs | where Level == 'Error' | take 50"}
+remediate:
+  auto: false
+  steps:
+    - action: notify
+      args:
+        severity: error
+        summary: "Azure Function {name} failure spike — check App Insights"
+references:
+  - "https://learn.microsoft.com/azure/azure-functions/functions-monitoring"

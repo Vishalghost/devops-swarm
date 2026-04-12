@@ -1,0 +1,20 @@
+id: rb-k8s-crashloop-001
+title: "Kubernetes CrashLoopBackOff"
+severity: error
+match:
+  signals: [crashloopbackoff, crashloop, pod_crash]
+  resource: deployment
+  cloud: any
+diagnose:
+  - query_logs: {group: "k8s-{namespace}-{deployment}", pattern: "Error|panic|FATAL"}
+remediate:
+  auto: false
+  steps:
+    - action: kubectl_rollout_restart
+      args: {deployment: "{deployment}", namespace: "{namespace}"}
+    - action: notify
+      args:
+        severity: error
+        summary: "Restarted {namespace}/{deployment} after crashloop"
+references:
+  - "https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/"

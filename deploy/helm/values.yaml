@@ -1,0 +1,36 @@
+image:
+  orchestrator: swarm/orchestrator:latest
+  executor:     swarm/executor:latest
+  control:      swarm/control:latest
+  pullPolicy: IfNotPresent
+
+env:
+  LLM_PROVIDER: groq
+  SWARM_ALLOWED_REGIONS: us-east-1,us-west-2
+  SWARM_BUDGET_USD: "50"
+
+secrets:
+  # populated as K8s Secret; envFrom'd by orchestrator
+  SWARM_API_KEYS: ""
+  SWARM_SESSION_SECRET: ""
+  EXECUTOR_TOKEN: ""
+  GROQ_API_KEY: ""
+
+redis:
+  enabled: true
+  password: changeme
+
+ingress:
+  enabled: false
+  host: swarm.example.com
+  tls: true
+
+resources:
+  orchestrator: { requests: { cpu: 200m, memory: 512Mi }, limits: { cpu: 2, memory: 2Gi } }
+  executor:     { requests: { cpu: 100m, memory: 256Mi }, limits: { cpu: 1, memory: 1Gi } }
+  control:      { requests: { cpu: 100m, memory: 256Mi }, limits: { cpu: 500m, memory: 512Mi } }
+
+replicas:
+  orchestrator: 2  # requires Redis for shared state
+  executor: 1
+  control: 1

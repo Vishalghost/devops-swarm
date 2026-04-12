@@ -1,0 +1,44 @@
+fastapi==0.115.0
+uvicorn[standard]==0.32.0
+pydantic==2.9.2
+httpx==0.27.2
+boto3==1.35.50
+grpcio==1.66.2
+sqlmodel==0.0.22
+networkx==3.3
+redis==5.2.0
+gunicorn==23.0.0
+
+# RAG
+chromadb>=0.5.20
+sentence-transformers>=3.3.1
+pypdf>=5.1.0
+psycopg[binary]>=3.2.3   # for pgvector backend
+openai>=1.54.0            # optional, for OpenAIEmbedder
+pyyaml>=6.0
+prometheus-client>=0.21.0
+opentelemetry-api>=1.27.0
+opentelemetry-sdk>=1.27.0
+opentelemetry-exporter-otlp-proto-http>=1.27.0
+opentelemetry-instrumentation-fastapi>=0.48b0
+opentelemetry-instrumentation-httpx>=0.48b0
+python-dotenv==1.0.1
+websockets==13.1
+
+# Agentic frameworks
+strands-agents>=0.1.0
+strands-agents-tools>=0.1.0
+langgraph>=0.2.50
+langgraph-checkpoint-sqlite>=2.0.0
+langchain-core>=0.3.20
+
+# LLM providers (Strands uses these under the hood)
+anthropic>=0.39.0
+groq>=0.11.0
+litellm>=1.52.0
+
+# Azure (Semantic Kernel)
+semantic-kernel>=1.18.0
+
+# GCP (Vertex AI Agent Builder)
+google-cloud-aiplatform>=1.74.0

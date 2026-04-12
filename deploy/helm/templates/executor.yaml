@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: swarm-executor }
+spec:
+  replicas: {{ .Values.replicas.executor }}
+  selector: { matchLabels: { app: swarm-executor } }
+  template:
+    metadata: { labels: { app: swarm-executor } }
+    spec:
+      containers:
+        - name: executor
+          image: {{ .Values.image.executor }}
+          ports: [{ containerPort: 50051 }]
+          env:
+            - name: EXECUTOR_ADDR
+              value: "0.0.0.0:50051"
+            - name: TF_MODULES_ROOT
+              value: /terraform
+            - name: EXECUTOR_TOKEN
+              valueFrom: { secretKeyRef: { name: swarm-secrets, key: EXECUTOR_TOKEN } }
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          resources: {{ toYaml .Values.resources.executor | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata: { name: swarm-executor }
+spec:
+  selector: { app: swarm-executor }
+  ports: [{ port: 50051, targetPort: 50051 }]

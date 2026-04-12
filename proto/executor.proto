@@ -1,0 +1,15 @@
+syntax = "proto3";
+package executor;
+option go_package = "devops-swarm/executor/pb";
+
+service Executor {
+  rpc RunCommand(CommandRequest) returns (stream CommandEvent);
+  rpc Terraform(TFRequest) returns (stream CommandEvent);
+  rpc Describe(DescribeRequest) returns (DescribeResponse);
+}
+
+message CommandRequest { repeated string argv = 1; string cwd = 2; map<string,string> env = 3; }
+message TFRequest { string action = 1; string module = 2; map<string,string> vars = 3; }
+message CommandEvent { string stream = 1; string line = 2; int32 exit_code = 3; bool done = 4; }
+message DescribeRequest { string service = 1; string region = 2; }
+message DescribeResponse { string json = 1; }

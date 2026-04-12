@@ -1,0 +1,18 @@
+id: rb-gcp-cloudrun-cold-001
+title: "Cloud Run cold-start latency spike"
+severity: warning
+match:
+  signals: [cold_start, latency_p99]
+  resource: cloudrun
+  cloud: gcp
+diagnose:
+  - cloud_monitoring_read: {metric: "run.googleapis.com/request_latencies"}
+remediate:
+  auto: false
+  steps:
+    - action: notify
+      args:
+        severity: warning
+        summary: "Cloud Run {service} cold-start spike — consider min-instances >= 1"
+references:
+  - "https://cloud.google.com/run/docs/configuring/min-instances"

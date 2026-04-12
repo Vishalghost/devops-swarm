@@ -1,0 +1,20 @@
+id: rb-alb-5xx-001
+title: "ALB 5xx rate spike"
+severity: error
+match:
+  signals: [5xx, http_5xx, elb_5xx, target_5xx]
+  resource: alb
+  cloud: aws
+diagnose:
+  - query_metric: {namespace: AWS/ApplicationELB, metric: HTTPCode_ELB_5XX_Count}
+  - query_metric: {namespace: AWS/ApplicationELB, metric: HTTPCode_Target_5XX_Count}
+  - query_metric: {namespace: AWS/ApplicationELB, metric: TargetResponseTime}
+remediate:
+  auto: false
+  steps:
+    - action: notify
+      args:
+        severity: error
+        summary: "ALB {name} 5xx spike — check target health + recent deploys"
+references:
+  - "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-cloudwatch-metrics.html"

@@ -1,0 +1,19 @@
+id: rb-rds-connections-001
+title: "RDS connection pool exhaustion"
+severity: error
+match:
+  signals: [connections, too_many_connections, pool_exhausted]
+  resource: rds
+  cloud: aws
+diagnose:
+  - query_metric: {namespace: AWS/RDS, metric: DatabaseConnections}
+  - query_logs: {group: "/aws/rds/instance/{db_id}/postgresql", pattern: "too many|remaining connection slots"}
+remediate:
+  auto: false
+  steps:
+    - action: notify
+      args:
+        severity: error
+        summary: "RDS {db_id} connection exhaustion — add RDS Proxy or raise max_connections"
+references:
+  - "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html"

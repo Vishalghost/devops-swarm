@@ -1,0 +1,21 @@
+id: rb-ecs-cpu-high-001
+title: "ECS service CPU > 85%"
+severity: warning
+match:
+  signals: [cpu, cpu_utilization, highcpu]
+  resource: ecs_service
+  cloud: aws
+diagnose:
+  - query_metric: {namespace: AWS/ECS, metric: CPUUtilization}
+  - query_logs:   {group: "/ecs/{service}", pattern: "ERROR|Timeout"}
+remediate:
+  auto: false
+  steps:
+    - action: scale_service
+      args: {cluster: "{cluster}", service: "{service}", desired_count: "+1", region: "{region}"}
+    - action: notify
+      args: {severity: warning, summary: "Scaled ECS {service} up by 1 task"}
+    - action: note
+      args: {agent: runbook, topic: "cpu-spike-{service}", content: "auto-scaled +1 due to CPU alarm"}
+references:
+  - "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-auto-scaling.html"
