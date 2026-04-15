@@ -11,3 +11,4 @@ build/
 executor-go/bin/
 *.log
 notes.db
+.claude/

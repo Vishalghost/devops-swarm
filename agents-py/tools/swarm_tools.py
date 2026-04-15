@@ -1,6 +1,7 @@
 """Strands @tool-decorated functions. Shared by every specialist agent."""
 from strands import tool
 from tools.executor_client import run_shell, terraform as _tf, aws_cli, docker as _docker, describe as _describe
+from tools.obsidian import archive_to_obsidian  # re-exported as a @tool
 import json, base64
 
 # ---------- filesystem / repo ----------

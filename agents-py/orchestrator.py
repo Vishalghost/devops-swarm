@@ -23,6 +23,7 @@ from llm import get_model
 from agents import REGISTRY
 from graph.task_graph import TaskGraph
 from notes import notebook
+from tools.obsidian import archive_done_task
 
 PLANNER_SYSTEM = """You are the lead DevOps orchestrator. Given a user goal, output STRICT JSON:
 {"tasks":[{"id":"t1","agent":"<one of: reviewer,terraform,docker,aws_compute,aws_storage,aws_network,aws_data,aws_security,aws_serverless,aws_ai,aws_observability,azure_serverless,azure_ai,gcp_serverless,gcp_ai>","description":"...","depends_on":[],"destructive":false}]}
@@ -82,6 +83,10 @@ class Orchestrator:
         try:
             out = cls().run(node["description"])
             self.graph.update(tid, "done", json.dumps(out)[:500])
+            try:
+                archive_done_task(tid, self.graph, out)
+            except Exception as e:
+                notebook.write("orchestrator", f"archive_failed:{tid}", str(e))
             return {"current_task": tid, "results": [out]}
         except Exception as e:
             self.graph.update(tid, "failed", str(e))
